@@ -1,0 +1,11 @@
+Classifier,Ticket Text,True Category,Predicted Category
+mlp,"my account got locked after a password reset attempt, also cancelled my order last week and the money has not returned",app_or_account,refund_status
+mlp,"the wallet payment did not go through yet money is gone, also the food was cold and tasted stale when it arrived",payment_failure,food_quality
+mlp,"my account got locked after a password reset attempt, also rider keeps circling and my order has not arrived yet",app_or_account,late_delivery
+mlp,"KYC VERIFICATION IS STUCK AND I CANNOT CONTINUE, ALSO PORTION SIZE WAS TINY AND THE TASTE WAS AWFUL",app_or_account,food_quality
+tfidf,"why is my dinner so delayed, the eta keeps increasing, also one item is missing from my bag",late_delivery,wrong_or_missing_item
+tfidf,unable to update my delivery address in the application. thanks order #ORD003193,app_or_account,payment_failure
+tfidf,"order delayed by almost an hour, nobody is updating me, also the app keeps freezing on the payment page",late_delivery,app_or_account
+tfidf,unable to update my delivery address in the application order #ORD001601,app_or_account,payment_failure
+tfidf,"upi transaction stuck, the order shows unpaid but my bank charged me, also the biryani smelled bad and the rice was not fresh",payment_failure,food_quality
+tfidf,unable to update my delivery address in the application. very disappointed order #ORD002205,app_or_account,payment_failure
