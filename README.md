@@ -7,6 +7,57 @@ Swiggy Care Copilot is an AI-powered customer support assistant designed to help
 
 The project combines machine learning, natural language processing, retrieval-augmented generation (RAG), and an AI agent with conversation memory.
 
+
+## Setup
+
+Install the project dependencies:
+
+    pip install -r requirements.txt
+
+Clone the repository:
+
+    git clone https://github.com/Priyadharshini-ala/swiggy-care-copilot.git
+    cd swiggy-care-copilot
+
+## How to Reproduce
+
+1. Clone the GitHub repository.
+2. Install dependencies using requirements.txt.
+3. Review the synthetic datasets in data/raw/.
+4. Review data cleaning and feature engineering in src/data.py.
+5. Review customer segmentation and refund-risk modelling.
+6. Review ticket classification in src/text.py.
+7. Review policy retrieval in src/rag.py.
+8. Review the agent and memory implementation.
+9. Start the FastAPI application using the API command below.
+10. Review the evaluation reports in docs/.
+
+To regenerate synthetic data, run:
+
+    python src/generate_data.py
+
+This may overwrite existing raw CSV files.
+
+## Repository Layout
+
+    swiggy-care-copilot/
+    ├── app.py
+    ├── requirements.txt
+    ├── README.md
+    ├── data/
+    │   ├── raw/
+    │   └── processed/
+    ├── src/
+    ├── models/
+    ├── docs/
+    ├── prompts/
+    ├── reports/
+    └── tests/
+
+## Versions Used
+
+Project dependencies and their pinned versions are documented in requirements.txt.
+
 ## Project Structure
 
 ```text
@@ -43,7 +94,7 @@ swiggy-care-copilot/
   - Recall: 0.361446
   - F1-score: 0.357143
   - Total evaluation cost: INR 7,185.
-- The champion model's ROC-AUC and other final evaluation metrics should be added from the refund-risk modelling evaluation report.
+- The champion XGBoost model achieved a cross-validation ROC-AUC of approximately 0.7703. This is the cross-validation result, not the final holdout-test ROC-AUC.
 
 ### Ticket Text Classification
 | Model | Macro-F1 |
