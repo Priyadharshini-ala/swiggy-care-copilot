@@ -1,13 +1,13 @@
 
-import os
 import sys
+from pathlib import Path
 
-PROJECT_DIR = "/content/drive/MyDrive/swiggy-care-copilot"
+# Automatically identify the project folder
+PROJECT_DIR = Path(__file__).resolve().parent
 
-os.chdir(PROJECT_DIR)
-
-if PROJECT_DIR not in sys.path:
-    sys.path.insert(0, PROJECT_DIR)
+# Add project folder to Python path
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from src.predict import predict_one, RISK_THRESHOLD
 from src.agent import run_agent, classify_ticket
 from src.memory import Memory
+
 
 app = FastAPI(
     title="Swiggy Care Copilot API",
@@ -76,7 +77,10 @@ def predict_risk(request: RiskRequest):
     try:
         order_data = request.model_dump()
 
-        result = predict_one(order_data, version=MODEL_VERSION)
+        result = predict_one(
+            order_data,
+            version=MODEL_VERSION
+        )
 
         return {
             "order_id": request.order_id,
@@ -87,7 +91,10 @@ def predict_risk(request: RiskRequest):
         }
 
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
 
 
 # 3. Ticket triage endpoint
@@ -102,7 +109,10 @@ def triage(request: TriageRequest):
         }
 
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
 
 
 # 4. AI agent endpoint
@@ -121,7 +131,10 @@ def ask(request: AskRequest):
         if session_id not in sessions:
             sessions[session_id] = Memory()
 
-        result = run_agent(message, sessions[session_id])
+        result = run_agent(
+            message,
+            sessions[session_id]
+        )
 
         sessions[session_id] = result["memory"]
 
@@ -135,4 +148,7 @@ def ask(request: AskRequest):
         raise
 
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )

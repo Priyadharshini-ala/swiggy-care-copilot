@@ -263,9 +263,31 @@ def predict_one(order_dict, version="v2"):
     }
 
 
+
 def predict_batch(input_csv, output_csv, version="v2"):
 
     data = pd.read_csv(input_csv)
+
+    # Add is_outlier from the processed feature dataset
+    if "is_outlier" not in data.columns:
+
+        feature_path = os.path.join(
+            PROJECT_DIR,
+            "data",
+            "processed",
+            "orders_features.csv"
+        )
+
+        feature_data = pd.read_csv(feature_path)
+
+        data = data.merge(
+            feature_data[["order_id", "is_outlier"]],
+            on="order_id",
+            how="left"
+        )
+
+    if data["is_outlier"].isnull().any():
+        raise ValueError("Some orders have no matching is_outlier value.")
 
     results = []
 
@@ -275,7 +297,7 @@ def predict_batch(input_csv, output_csv, version="v2"):
 
         prediction = predict_one(
             order_dict,
-            version
+            version=version
         )
 
         results.append({

@@ -32,72 +32,58 @@ def extract_order_id(message):
 
 def classify_ticket(message):
 
-    text = message.lower()
+    text = message.lower().strip()
 
     # Late delivery
     late_keywords = [
-        "late",
-        "delay",
-        "delayed",
-        "compensation",
-        "long wait",
-        "long time",
-        "waited too long",
-        "after a long wait",
-        "arrived late",
-        "delivered late",
-        "bit late",
-        "not on time"
+        "late", "delay", "delayed", "compensation",
+        "long wait", "long time", "waited too long",
+        "after a long wait", "arrived late",
+        "delivered late", "bit late", "not on time"
     ]
 
     if any(word in text for word in late_keywords):
         return "late_delivery"
 
-    # Refund timeline
+    # Wrong or missing item
+    elif any(word in text for word in [
+        "missing", "wrong item", "wrong food",
+        "incorrect item", "received the wrong",
+        "wrong order", "missing item"
+    ]):
+        return "wrong_or_missing_item"
+
+    # Payment failure or duplicate payment
+    elif any(word in text for word in [
+        "payment failed", "payment failure",
+        "transaction failed", "payment deducted",
+        "deducted twice", "charged twice",
+        "double charged", "duplicate payment",
+        "charged two times"
+    ]):
+        return "payment_failure"
+
+    # Refund timeline questions
     elif "refund" in text and any(word in text for word in [
         "timeline", "time", "when", "upi"
     ]):
         return "policy_question"
 
-    # Refund status
+    # Refund status and refund requests
     elif any(word in text for word in [
-        "refund status",
-        "money back",
-        "check my refund"
+        "refund", "money back", "check my refund"
     ]):
         return "refund_status"
 
-    # Wrong or missing item
-    elif any(word in text for word in [
-        "missing",
-        "wrong item",
-        "incorrect item"
-    ]):
-        return "wrong_or_missing_item"
-
     # Food quality
     elif any(word in text for word in [
-        "cold",
-        "taste",
-        "quality",
-        "spoiled"
+        "cold", "taste", "quality", "spoiled"
     ]):
         return "food_quality"
 
-    # Payment failure
-    elif any(word in text for word in [
-        "payment failed",
-        "payment failure",
-        "transaction failed"
-    ]):
-        return "payment_failure"
-
     # App or account
     elif any(word in text for word in [
-        "login",
-        "app",
-        "account",
-        "password"
+        "login", "app", "account", "password"
     ]):
         return "app_or_account"
 
@@ -168,6 +154,104 @@ def run_agent(message, memory=None):
             "decision": "Refuse malformed order ID",
             "tool": None
         })
+
+        return {
+            "response": response,
+            "trace": trace,
+            "memory": memory,
+            "session": memory
+        }
+
+    # --------------------------------------------------
+    # Retrieve previous customer complaint
+    # --------------------------------------------------
+
+    follow_up_phrases = [
+        "previous complaint",
+        "previous issue",
+        "earlier complaint",
+        "last complaint",
+        "remind me about my complaint",
+        "what was my complaint",
+        "what did i complain about"
+    ]
+
+    if any(
+        phrase in message.lower()
+        for phrase in follow_up_phrases
+    ):
+
+        conversation = memory.conversation_buffer
+
+        previous_complaint = None
+        previous_response = None
+
+        complaint_keywords = [
+            "complaint", "late", "delay",
+            "wrong", "missing", "cold",
+            "stale", "payment", "refund",
+            "order", "food", "delivery"
+        ]
+
+        # Search earlier user messages, excluding current message
+        for index in range(len(conversation) - 2, -1, -1):
+
+            item = conversation[index]
+
+            if item.get("role", "").lower() == "user":
+
+                previous_text = item.get("text", "")
+
+                if any(
+                    word in previous_text.lower()
+                    for word in complaint_keywords
+                ):
+
+                    previous_complaint = previous_text
+
+                    # Find the AI response belonging to this complaint
+                    for next_item in conversation[index + 1:]:
+
+                        if next_item.get("role", "").lower() in [
+                            "ai", "assistant"
+                        ]:
+
+                            previous_response = next_item.get("text", "")
+                            break
+
+                    break
+
+        if previous_complaint is not None:
+
+            response = (
+                "Your previous complaint was: "
+                + previous_complaint
+            )
+
+            if previous_response:
+                response += (
+                    "\\nMy previous response was: "
+                    + previous_response
+                )
+
+            trace.append({
+                "step": "Reason",
+                "decision": "Retrieve previous complaint from conversation memory"
+            })
+
+        else:
+
+            response = (
+                "I could not find a previous complaint "
+                "in this conversation."
+            )
+
+            trace.append({
+                "step": "Reason",
+                "decision": "No previous complaint found in conversation memory"
+            })
+
+        memory.add_ai_turn(response)
 
         return {
             "response": response,
